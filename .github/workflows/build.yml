@@ -12,8 +12,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.1
-      - run: gradle build
+      - name: Projekt suchen und bauen
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          f=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$f" ]; then echo "settings.gradle fehlt"; ls -R; exit 1; fi
+          gradle -p "$(dirname "$f")" build
       - uses: actions/upload-artifact@v4
         with:
           name: arrowrain
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
